@@ -1,0 +1,27 @@
+---
+import { brand, routes } from '../content/portfolio';
+import { metaCsp } from '../security';
+import '../styles/site.css';
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={metaCsp} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Страница не найдена — {brand}</title>
+    <link rel="icon" href="/mark.png" type="image/png" />
+  </head>
+  <body>
+    <main class="wrap error-page">
+      <p class="hero-tagline"><span aria-hidden="true"></span>404 / {brand}</p>
+      <h1>Страница <br />не найдена.</h1>
+      <div class="error-actions">
+        <a class="primary-link" href={routes.ru}>На главную</a>
+        <a class="back-link" href={routes.en} lang="en" hreflang="en">English home</a>
+      </div>
+    </main>
+  </body>
+</html>

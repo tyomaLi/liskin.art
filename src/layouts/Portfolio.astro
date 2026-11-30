@@ -1,0 +1,61 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import DisciplineList from '../components/DisciplineList.astro';
+import Research from '../components/Research.astro';
+import { brand, copy, publicContact, routes, tagline, type Locale } from '../content/portfolio';
+import { metaCsp } from '../security';
+import '../styles/site.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+const baseUrl = Astro.site ?? Astro.url;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={metaCsp} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={t.description} />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#131410" />
+    <title>{brand} — {tagline}</title>
+    <link rel="icon" href="/mark.png" type="image/png" />
+    <link rel="canonical" href={new URL(routes[locale], baseUrl)} />
+    <link rel="alternate" hreflang="ru" href={new URL(routes.ru, baseUrl)} />
+    <link rel="alternate" hreflang="en" href={new URL(routes.en, baseUrl)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(routes.ru, baseUrl)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.skip}</a>
+    <SiteHeader locale={locale} />
+    <main id="main" tabindex="-1">
+      <div class="wrap hero">
+        <div class="hero-copy">
+          <p class="hero-tagline" lang="en"><span aria-hidden="true"></span>{tagline}</p>
+          <h1>{t.title[0]} <br />{t.title[1]} <br /><span>{t.subtitle}</span></h1>
+          <p class="hero-intro">{t.introduction}</p>
+          <a class="primary-link" href="#embedded">{t.explore}<span aria-hidden="true">↓</span></a>
+        </div>
+        <figure class="hero-figure">
+          <img src="/controller.jpg" alt="" width="1120" height="1120" fetchpriority="high" />
+          <figcaption>{t.illustration}</figcaption>
+        </figure>
+      </div>
+      <DisciplineList locale={locale} />
+      <Research locale={locale} />
+    </main>
+    <footer class="site-footer" id="about">
+      <div class="wrap footer-inner">
+        <div>
+          <h2>{t.about}</h2>
+          <p>{t.aboutBody}</p>
+          {publicContact.email && <p class="public-contact">{t.contact} <a href={`mailto:${publicContact.email}`}>{publicContact.email}</a></p>}
+        </div>
+        <a class="back-link" href="#top">{t.back}<span aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
+  </body>
+</html>

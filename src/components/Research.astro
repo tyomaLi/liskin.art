@@ -1,0 +1,25 @@
+---
+import { copy, researchTopics, statusLabels, type Locale } from '../content/portfolio';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<section id="lab" class="wrap research" aria-labelledby="lab-title">
+  <div class="research-panel">
+    <div class="research-copy">
+      <h2 id="lab-title">{t.researchTitle}</h2>
+      <p>{t.researchIntro}</p>
+      <ul class="research-topics">
+        {researchTopics.map((topic) => (
+          <li id={topic.id}>
+            <h3>{topic.title[locale]}</h3>
+            <span class="research-status">{statusLabels[topic.status][locale]}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="lab-graphic" aria-hidden="true"><span></span></div>
+  </div>
+</section>

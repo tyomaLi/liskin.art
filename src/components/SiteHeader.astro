@@ -1,0 +1,25 @@
+---
+import { brand, copy, routes, type Locale } from '../content/portfolio';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="wordmark" href={routes[locale]} aria-label={brand}>
+      <span class="board-mark" aria-hidden="true"></span>
+      <span aria-hidden="true">LISKIN<span class="wordmark-suffix">.ART</span></span>
+    </a>
+    <nav class="site-nav" aria-label={t.navigation}>
+      <a href="#disciplines">{t.specialties}</a>
+      <a href="#lab">{t.research}</a>
+      <a href="#about">{t.about}</a>
+    </nav>
+    <nav class="language-nav" aria-label={t.languages}>
+      <a href={routes.ru} lang="ru" hreflang="ru" aria-label="Русский" aria-current={locale === 'ru' ? 'page' : undefined}>RU</a>
+      <a href={routes.en} lang="en" hreflang="en" aria-label="English" aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
+    </nav>
+  </div>
+</header>

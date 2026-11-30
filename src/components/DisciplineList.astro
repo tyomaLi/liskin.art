@@ -1,0 +1,23 @@
+---
+import { copy, specialties, type Locale } from '../content/portfolio';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<section id="disciplines" class="wrap disciplines" aria-labelledby="disciplines-title">
+  <div class="section-header">
+    <h2 id="disciplines-title">{t.specialtiesTitle}</h2>
+    <p>{t.specialtiesNote}</p>
+  </div>
+  <div class="discipline-list">
+    {specialties.map((specialty) => (
+      <section class:list={['discipline', { featured: specialty.id === 'embedded' }]} id={specialty.id} tabindex="-1" aria-labelledby={`${specialty.id}-title`}>
+        <span class:list={['glyph', `glyph-${specialty.id}`]} aria-hidden="true"></span>
+        <h3 id={`${specialty.id}-title`}>{specialty.title[locale]}</h3>
+        <p>{specialty.description[locale]}</p>
+      </section>
+    ))}
+  </div>
+</section>
