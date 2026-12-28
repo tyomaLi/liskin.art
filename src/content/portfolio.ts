@@ -67,7 +67,7 @@ export const statusLabels: Record<ResearchStatus, Localized> = {
 
 export const researchTopics: ResearchTopic[] = [
   { id: 'controllers', title: { ru: 'Микроконтроллеры и интерфейсы связи', en: 'Microcontrollers and communication interfaces' }, status: 'unavailable' },
-  { id: 'telemetry', title: { ru: 'Диагностика и визуализация телеметрии', en: 'Diagnostics and telemetry visualization' }, status: 'unavailable' },
+  { id: 'telemetry', title: { ru: 'Диагностика и визуализация телеметрии', en: 'Diagnostics and telemetry visualization' }, status: 'research' },
 ];
 
 export const copy = {
@@ -88,7 +88,7 @@ export const copy = {
     specialtiesTitle: 'Направления работы',
     specialtiesNote: 'От прошивок и электроники до робототехники и инженерного ПО.',
     researchTitle: 'Лаборатория',
-    researchIntro: 'Здесь собраны общие темы исследований. Публичные материалы появятся после подготовки и согласования.',
+    researchIntro: 'Исследовательские проекты и опубликованные материалы инженерной лаборатории.',
     aboutBody: 'LISKIN.ART — инженерное портфолио о встраиваемой разработке, автоматизации и смежных технологиях.',
     back: 'Наверх',
   },
@@ -109,7 +109,7 @@ export const copy = {
     specialtiesTitle: 'Engineering disciplines',
     specialtiesNote: 'From firmware and electronics to robotics and engineering software.',
     researchTitle: 'Research lab',
-    researchIntro: 'This section outlines research areas. Public materials will be added once they are prepared and approved.',
+    researchIntro: 'Engineering research projects and published studies.',
     aboutBody: 'LISKIN.ART is an engineering portfolio on embedded development, automation and related technologies.',
     back: 'Back to top',
   },

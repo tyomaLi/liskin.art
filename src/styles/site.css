@@ -285,3 +285,5 @@ h2 { font-size: clamp(2rem, 4vw, 3.6rem); font-weight: 630; line-height: 1.04; l
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+.research-article-link { display:block; color:var(--accent); text-decoration:underline; text-underline-offset:.2em; font-weight:630; margin-top:.5rem; line-height:1.5; }

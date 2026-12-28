@@ -20,11 +20,11 @@ const scan = (label, args) => {
 };
 
 function verifyBuildInventory() {
-  const expected = new Set(['index.html', 'en/index.html', 'controller.jpg', 'mark.png', '_headers', '404.html']);
+  const expected = new Set(['index.html', 'en/index.html', 'controller.jpg', 'mark.png', '_headers', '404.html', 'research/rx400h/index.html', 'en/research/rx400h/index.html', 'research/rx400h/road-pairs.csv']);
   const entries = readdirSync('dist', { recursive: true, withFileTypes: true });
   for (const entry of entries) {
     const path = join(entry.parentPath, entry.name).replaceAll('\\', '/').replace(/^dist\//, '');
-    if (entry.isDirectory() && ['_astro', 'en'].includes(path)) continue;
+    if (entry.isDirectory() && ['_astro', 'en', 'research', 'research/rx400h', 'en/research', 'en/research/rx400h'].includes(path)) continue;
     if (entry.isFile() && (expected.delete(path) || /^_astro\/[\w.-]+\.css$/.test(path))) continue;
     throw new Error('Build output contains an unapproved entry.');
   }

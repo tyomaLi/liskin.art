@@ -16,6 +16,7 @@ const t = copy[locale];
           <li id={topic.id}>
             <h3>{topic.title[locale]}</h3>
             <span class="research-status">{statusLabels[topic.status][locale]}</span>
+            {topic.id === 'telemetry' && <a class="research-article-link" href={locale === 'ru' ? '/research/rx400h/' : '/en/research/rx400h/'}>{locale === 'ru' ? 'Исследование CAN-шины Lexus RX400h' : 'Lexus RX400h CAN bus research'}</a>}
           </li>
         ))}
       </ul>
