@@ -10,8 +10,8 @@ const { locale } = Astro.props;
 const ru = locale === 'ru';
 const tr = (a: string, b: string) => ru ? a : b;
 const url = { ru: '/research/rx400h/', en: '/en/research/rx400h/' };
-const title = tr('Исследование CAN-шины Lexus RX400h', 'Lexus RX400h CAN bus research');
-const description = tr('Дифференциальный побитовый анализ и статистическая проверка сигналов по дорожным экспериментам.', 'Differential bit-mask analysis and statistical validation of signals from road experiments.');
+const title = tr('Как мы искали сигналы в CAN-шине Lexus RX400h', 'How we found signals on the Lexus RX400h CAN bus');
+const description = tr('Инженерная история о поиске сигналов в пассивных записях CAN и проверке их смысла по дорожным данным.', 'An engineering story about finding signals in passive CAN captures and checking their meaning against road data.');
 const fmt = (v: number, digits = 3) => v.toLocaleString(ru ? 'ru-RU' : 'en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const nfmt = (v: number) => v.toLocaleString(ru ? 'ru-RU' : 'en-US');
 const model = study.models[0];
@@ -82,10 +82,10 @@ const bitRows = [
     <section class="study-hero">
       <div>
         <p class="research-kicker">LISKIN.ART / {tr('ЛАБОРАТОРИЯ','RESEARCH LAB')} · 2026</p>
-        <h1>{tr('О чём говорит','Decoding the')} <span>CAN</span> {tr('шина?','bus')}</h1>
-        <p class="study-subtitle">{tr('Исследование автомобильной электроники Lexus RX400h','Automotive electronics research · Lexus RX400h')}</p>
-        <p class="lead">{tr('Разработка собственного инструмента поиска сигналов в CAN-телеметрии: из миллионов сообщений выделить информативные изменения, а затем проверить их назначение с помощью корреляционного и регрессионного анализа.', 'A custom tool for discovering signals in automotive CAN telemetry: extract informative changes from millions of messages, then examine their meaning through correlation and regression analysis.')}</p>
-        <a class="primary-link" href="#method">{tr('Изучить методику','Explore the method')}</a>
+        <h1>{ru ? <>Как мы искали сигналы в <span>CAN</span></> : <>How we found signals on <span>CAN</span></>}</h1>
+        <p class="study-subtitle">{tr('Телеметрия гибрида Lexus RX400h','Lexus RX400h hybrid telemetry')}</p>
+        <p class="lead">{tr('Мы хотели вывести на экран, как работает гибридный привод Lexus RX400h. Но какую подпись поставить у графика, если всё, что мы видим в записи, — номер сообщения и несколько байтов? С одним битом нам помог стояночный тормоз. Для другого сигнала понадобились две поездки и 4 653 пары наблюдений.', 'We wanted to show what the hybrid drivetrain in a Lexus RX400h was doing. But how do you label a graph when all you have is a message ID and a few bytes? For one bit, the parking brake gave us an answer. For another signal, it took two trips and 4,653 pairs of observations.')}</p>
+        <a class="primary-link" href="#method">{tr('Читать историю','Read the story')}</a>
       </div>
       <aside class="hero-technical" aria-label={tr('Структура исследования','Research workflow')}>
         <div class="signal-line"><span>CAN</span><span class="signal-pulse"></span><span>RX400h</span></div>
@@ -103,9 +103,15 @@ const bitRows = [
     </div>
     <section class="study-section" id="method">
       <div class="section-intro">
+        <p class="research-kicker">{tr('01 · НАЧАЛО','01 · THE START')}</p>
+        <h2>{tr('Что меняется, когда мы нажимаем на педаль?', 'What changes when we press the pedal?')}</h2>
+        <p>{tr('Начали с того, что составили список величин, которые хотели видеть на экране. Затем перешли от названий параметров к пассивной записи CAN. Здесь и возникла первая трудность. Даже когда водитель ничего не делает, содержимое сообщений продолжает меняться. Если сравнить два кадра до и после нажатия на педаль стояночного тормоза, в разницу попадёт и этот фон.', 'We started with a list of quantities we wanted to display. Moving from parameter names to passive CAN recordings exposed the first problem. Messages keep changing even when the driver does nothing. Comparing two frames before and after pressing the parking brake pedal would pick up those background changes too.')}</p>
+        <p>{tr('Мы стали сравнивать каждый байт с первым кадром того же ID и фактической длины DLC. Сначала собирали изменявшиеся биты в фоновую маску, затем замораживали её. Так во время заданного действия оставались изменения в битах, которые до этого были стабильны.', 'We compared each byte with the first frame of the same ID and actual DLC. We first accumulated changing bits in a background mask, then froze it. During a chosen action, this left changes in bits that had previously been stable.')}</p>
+      </div>
+      <div class="section-intro inner-intro">
         <p class="research-kicker">{tr('МЕТОДИКА','METHOD')}</p>
-        <h2>{tr('Масковый побитовый анализ','Differential bit-mask analysis')}</h2>
-        <p>{tr('Идея, сформулированная 29 ноября 2026 года: отсеивать биты, изменяющиеся в исходном состоянии, и обнаруживать только новые изменения во время заданного эксперимента. Для каждого сочетания CAN ID и фактического DLC хранится отдельная маска.', 'The approach formulated on 29 November 2026: exclude bits that change in the initial state, and detect new changes during a controlled experiment. Each combination of CAN ID and actual DLC has its own mask.')}</p>
+        <h3>{tr('Масковый побитовый анализ','Differential bit-mask analysis')}</h3>
+        <p>{tr('Для каждой пары ID и DLC мы вели отдельную маску. XOR показывал отличия от эталона, OR запоминал их, а AND с инверсией маски убирал уже известные изменения.', 'We kept a separate mask for each ID and DLC pair. XOR showed differences from the reference, OR remembered them, and AND with the inverted mask removed changes already seen in the background.')}</p>
       </div>
       <div class="method-grid">
         <article class="study-panel formula-card">
@@ -130,45 +136,48 @@ const bitRows = [
       </div>
       <div class="method-grid case-grid">
         <article>
-          <h3>{tr('Проверка на реальном эксперименте','Real experimental check')}</h3>
-          <p>{tr('При шести циклах включения и выключения стояночного тормоза выделен бит D0 сообщения 0x230 (DLC 7). Включение подтверждено оператором: D = 0x01, выключение: D = 0x00. Бит другого сообщения изменялся согласованно, но оставлен кандидатом.', 'In six parking-brake on/off cycles, bit D0 of message 0x230 (DLC 7) was isolated. The operator confirmed D = 0x01 when engaged and D = 0x00 when released. A bit in another message changed in agreement but remains a candidate.')}</p>
-          <p class="note">{tr('Накопительная маска не доказывает физический смысл бита: его проверяют отдельным повторяемым действием и независимыми записями. Пример исследовательский, не алгоритм управления тормозом.', 'The mask does not establish a bit’s physical meaning. Separate repeatable actions and independent records are needed. This is a research example, not a brake-control algorithm.')}</p>
+          <h3>{tr('Шесть циклов и один бит', 'Six cycles and one bit')}</h3>
+          <p>{tr('29 ноября мы шесть раз включили и отпустили стояночный тормоз. В сообщении 0x230 длиной семь байтов за состоянием тормоза следовал младший бит четвёртого байта (D0). Сверили с тем, что видел оператор. При включённом тормозе байт D был равен 0x01, при отпущенном — 0x00.', 'On 29 November we applied and released the parking brake six times. In the seven-byte message 0x230, the lowest bit of the fourth byte (D0) tracked the brake state. We checked against the operator’s observations. Byte D read 0x01 with the brake applied and 0x00 with it released.')}</p>
+          <p class="note">{tr('В другом сообщении тоже нашёлся бит, который переключался вместе с тормозом. Мы оставили его кандидатом. По этим шести циклам нельзя отличить прямое указание состояния от реакции другой системы на то же событие.', 'A bit in another message switched along with the brake. We kept it as a candidate. Six cycles alone could not distinguish a direct state indication from another system reacting to the same event.')}</p>
         </article>
         <article class="study-panel filter-case">
           <span class="research-kicker">{tr('ОПЫТ СО СТОЯНОЧНЫМ ТОРМОЗОМ','PARKING-BRAKE EXPERIMENT')}</span>
           <strong>{tr('97,73%','97.73%')}</strong><p>{tr('кадров исключены фильтром','of frames excluded by the filter')}</p>
           <div class="filter-bar" aria-hidden="true"><span></span></div>
           <div class="filter-count"><span>{tr('Принято','Received')} <b>23 492</b></span><span>{tr('Записано','Recorded')} <b>533</b></span></div>
-          <small>{tr('Сохраняются исходные payload найденных кадров и переходы обратно к эталону. Это сокращение записи, не измерение потерь шины.','Full payloads of selected frames and transitions back to reference are retained. This is recording reduction, not a measure of bus losses.')}</small>
+          <small>{tr('Мы сохраняли байты выбранных кадров и переходы обратно к эталону. Процент показывает сокращение записи.','We retained the payloads of selected frames and transitions back to the reference. The percentage describes the reduction in recorded frames.')}</small>
         </article>
       </div>
     </section>
     <section class="study-section" id="statistics">
       <div class="section-intro">
-        <p class="research-kicker">{tr('СТАТИСТИКА','STATISTICS')}</p>
-        <h2>{tr('От кандидата к модели','From candidate to model')}</h2>
-        <p>{tr('Две дорожные записи содержат 416 581 и 641 174 CAN-кадра. Из них построены временные ряды на сетке 100 мс; для регрессии отобраны только полные пары при скорости выше 5 км/ч. Сессия A используется для обучения, B — для независимой проверки по другой поездке.', 'Two road captures contain 416,581 and 641,174 CAN frames. Signals were aligned to a 100 ms grid; only complete pairs above 5 km/h were selected for regression. Session A was used for fitting, B for validation on a separate trip.')}</p>
+        <p class="research-kicker">{tr('02 · ПРОВЕРКА','02 · THE CHECK')}</p>
+        <h2>{tr('Как проверить сигнал, который меняется непрерывно?', 'How do we test a continuously varying signal?')}</h2>
+        <p>{tr('У тормоза есть два состояния. При разгоне такой подсказки нет. Как проверить, связан ли код в сообщении 0x036 с тягой? Если связь есть, то при больших значениях кода мы ожидаем в среднем большего продольного ускорения. Оценить его можно по тому, как меняется скорость автомобиля.', 'The parking brake has two states. Acceleration gives us no such shortcut. If the code in message 0x036 is related to traction, we would expect higher values to coincide with greater longitudinal acceleration on average. We could estimate that acceleration from changes in vehicle speed.')}</p>
+        <p>{tr('В двух дорожных записях от 29 ноября было 416 581 и 641 174 кадра. Для каждой поездки мы свели сигналы на общую сетку с шагом 100 мс. Теперь каждому значению кода можно было сопоставить оценку ускорения за тот же момент. Сравнение повторили отдельно для каждой поездки, чтобы увидеть, сохраняется ли связь.', 'The two road recordings from 29 November contained 416,581 and 641,174 frames. Within each trip we aligned signals on a 100 ms grid, pairing codes with acceleration estimates at matching times. We repeated the comparison for each trip to see whether the relationship held up.')}</p>
       </div>
       <article class="study-panel">
         <h3>{tr('Корреляционный анализ Пирсона','Pearson correlation analysis')}</h3>
-        <p>{tr('Коэффициент r показывает направление и силу линейной связи. Абсолютное значение, близкое к 1, помогает выбрать поле для проверки, но не доказывает его назначение.', 'The coefficient r measures direction and strength of a linear association. Values close to ±1 help prioritize fields for validation, but do not establish meaning.')}</p>
+        <p>{tr('Для каждой пары сигналов мы рассчитали коэффициент корреляции Пирсона r. Сначала проверили знакомую связь. Скорости всех четырёх колёс менялись почти синхронно со скоростью автомобиля (r > 0,999). Даже если выразить одну скорость в м/с, а другую в км/ч, r останется прежним. Поэтому по одной корреляции нельзя восстановить масштаб неизвестного поля.', 'We calculated Pearson’s correlation coefficient r for each pair of signals. As a sanity check, all four wheel speeds tracked vehicle speed closely (r > 0.999). Even if we expressed one speed in m/s and the other in km/h, r would stay the same. Correlation alone cannot give us the scale of an unknown field.')}</p>
         <div class="equation compact">r = Σ(xᵢ − x̄)(yᵢ − ȳ) / √[Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)²]</div>
         <div class="table-wrap"><table class="study-table">
           <thead><tr><th>{tr('Пара сигналов','Signal pair')}</th><th>{tr('Поездка A','Trip A')}<small>r / n</small></th><th>{tr('Поездка B','Trip B')}<small>r / n</small></th></tr></thead>
           <tbody>{corrRows.map(row=><tr><th scope="row">{row.label}</th>{row.values.map(v=><td class:list={['corr',v.r<0?'negative':Math.abs(v.r)>.95?'positive':'moderate']}><strong>{fmt(v.r,4)}</strong><small>n = {nfmt(v.n)}</small></td>)}</tr>)}</tbody>
         </table></div>
-        <p class="note">{tr('Для связей с ускорением и рулём: скорость > 5 км/ч; для сравнения скоростей — все полные пары. RAW — исходное числовое поле, физическая единица которого не обязательно установлена.','Acceleration and steering comparisons use speed > 5 km/h; speed comparisons use all complete pairs. RAW means a numerical field without necessarily established physical units.')}</p>
+        <p class="note">{tr('Для связей с ускорением и рулём мы оставили полные пары при скорости выше 5 км/ч. Для сравнения скоростей использовали все полные пары. n — число пар, RAW — числовое поле, физическая единица которого может быть неизвестна.','For acceleration and steering comparisons we kept complete pairs above 5 km/h. For speed comparisons we used all complete pairs. n counts pairs, and RAW denotes a numerical field whose physical unit may be unknown.')}</p>
+        <p>{tr('У поля «Продольный RAW 1» коэффициент отрицательный. При разгоне код обычно уменьшался. У RAW 7 связь с ускорением оказалась сильнее, чем у 0x036, в обеих поездках. Почему тогда строить модель для 0x036? Мы проверяли конкретную гипотезу о тяге. Нас интересовало, насколько точно по этому коду можно оценить ускорение в другой поездке.', 'Longitudinal RAW 1 had a negative coefficient. Its values tended to fall as acceleration increased. RAW 7 tracked acceleration more closely than 0x036 on both trips. Why model 0x036 then? We had a specific hypothesis about traction. We wanted to know how accurately this code could estimate acceleration on another trip.')}</p>
       </article>
       <div class="section-intro inner-intro">
         <h3>{tr('Линейная регрессия: тяговое поле и ускорение','Linear regression: traction field and acceleration')}</h3>
-        <p>{tr('x — знаковое числовое поле CAN 0x036, y — оценка продольного ускорения, полученная из скорости. Скорость сглажена центрированным скользящим средним по 5 точкам; затем использована первая разность с шагом 0,1 с. Ускорение выражено в м/с².','x is the signed numerical field of CAN 0x036; y is the longitudinal acceleration estimate derived from vehicle speed. Speed was smoothed using a centered 5-point moving average, then first-differenced with a 0.1 s step. Acceleration is expressed in m/s².')}</p>
+        <p>{tr('Корреляция не переводит RAW в м/с². Для этого мы построили линейную модель. x — знаковое поле CAN 0x036, y — оценка продольного ускорения из скорости. Мы сгладили скорость центрированным скользящим средним по пяти точкам и взяли первую разность с шагом 0,1 с. Скорость перевели в м/с, чтобы получить ускорение в м/с².', 'Correlation cannot convert RAW into m/s². We therefore fitted a linear model. x is the signed CAN 0x036 field, and y is longitudinal acceleration estimated from speed. We smoothed speed with a centered five-point moving average and took the first difference over 0.1 s. Speed was converted to m/s to obtain acceleration in m/s².')}</p>
       </div>
       <div class="study-panel regression-card">
         <div class="regression-head">
           <div><p class="research-kicker">{tr('МОДЕЛЬ ПО ПОЕЗДКЕ A','MODEL FITTED ON TRIP A')}</p><div class="equation accent model-equation">â = {fmt(model.a,5)} + {fmt(model.b,5)}·x</div></div>
           <div class="validation-label"><strong>{fmt(study.metrics[1].r2,3)}</strong><span>R² · {tr('проверка B','validation B')}</span></div>
         </div>
-        <p>{tr('Метод наименьших квадратов: b = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²; a₀ = ȳ − bx̄. Коэффициенты оценены на A и без повторной подгонки применены к B.', 'Ordinary least squares: b = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²; a₀ = ȳ − bx̄. Coefficients were fitted on A and applied to B without refitting.')}</p>
+        <p>{tr('Мы подобрали прямую методом наименьших квадратов. Наклон b = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)², а свободный член a = ȳ − bx̄. Коэффициенты нашли по поездке A и без повторной подгонки применили к B.', 'We fitted a straight line by ordinary least squares. The slope is b = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)² and the intercept is a = ȳ − bx̄. We estimated the coefficients on trip A and applied them to B without refitting.')}</p>
+        <p class="note">{tr('Наклон 0,02322 означает, что при росте x на 10 RAW прогноз ускорения увеличивается примерно на 0,232 м/с². Свободный член задаёт прогноз при x = 0. Эти коэффициенты описывают связь в записях и не превращают поле в измеритель крутящего момента.', 'The slope 0.02322 means that an increase of 10 RAW in x raises predicted acceleration by about 0.232 m/s². The intercept gives the prediction at x = 0. These coefficients describe the association in the recordings and do not make the field a torque sensor.')}</p>
         <div class="chart-controls">
           <input type="checkbox" id="show-a" checked /><label for="show-a"><i class="swatch a-swatch"></i>{tr('Обучение A','Training A')}</label>
           <input type="checkbox" id="show-b" checked /><label for="show-b"><i class="swatch b-swatch"></i>{tr('Проверка B','Validation B')}</label>
@@ -189,12 +198,18 @@ const bitRows = [
           <thead><tr><th>{tr('Метрика','Metric')}</th><th>{tr('Обучение A','Training A')}</th><th>{tr('Проверка B','Validation B')}</th></tr></thead>
           <tbody>
             <tr><th scope="row">n</th>{study.models.map(m=><td>{nfmt(m.n)}</td>)}</tr>
-            <tr><th scope="row">{tr('Корреляция r','Correlation r')}</th>{study.models.map(m=><td>{fmt(m.r,4)}</td>)}</tr>
+            <tr><th scope="row">{tr('Корреляция x и y, r','Correlation of x and y, r')}</th>{study.models.map(m=><td>{fmt(m.r,4)}</td>)}</tr>
             <tr><th scope="row">R²</th>{study.metrics.map(m=><td>{fmt(m.r2,4)}</td>)}</tr>
             <tr><th scope="row">MAE, {tr('м/с²','m/s²')}</th>{study.metrics.map(m=><td>{fmt(m.mae,4)}</td>)}</tr>
             <tr><th scope="row">RMSE, {tr('м/с²','m/s²')}</th>{study.metrics.map(m=><td>{fmt(m.rmse,4)}</td>)}</tr>
           </tbody>
         </table></div>
+        <div class="baseline-check">
+          <h3>{tr('Что дала модель на поездке B','What the model added on trip B')}</h3>
+          <p>{tr('Мы сравнили прямую с простым прогнозом, который всегда равен среднему ускорению поездки A. По CSV среднее A равно 0,003899 м/с². На 3 087 парах B такой прогноз даёт RMSE 0,7390 м/с², а прямая — 0,1976 м/с². Снижение RMSE составляет 73,3%. MAE уменьшилась с 0,5360 до 0,1462 м/с².', 'We compared the line with a constant prediction equal to the mean acceleration of trip A. The CSV gives an A mean of 0.003899 m/s². On the 3,087 B pairs, the constant gives an RMSE of 0.7390 m/s² and the line 0.1976 m/s². RMSE fell by 73.3%. MAE fell from 0.5360 to 0.1462 m/s².')}</p>
+          <p class="note">{tr('Снижение RMSE = 1 − 0,1976 / 0,7390. Среднее для постоянного прогноза взято только из A. R² для B рассчитан относительно среднего самой B и равен 0,9285. Он отличается от квадрата r для B, поскольку прямую на B не подгоняли.', 'The RMSE reduction is 1 − 0.1976 / 0.7390. The constant uses only the A mean. B’s R² is measured against the B mean and is 0.9285. It differs from B’s squared r because we did not refit the line on B.')}</p>
+          <p class="note">{tr('Мы не использовали B для подбора коэффициентов, но её корреляции уже были видны при изучении полей. Поэтому проверка по B показывает перенос на другую поездку, а для полностью независимой оценки нужны новые записи.', 'We did not use B to fit the coefficients, but its correlations were already visible while exploring fields. B therefore tests transfer to another trip. A fully independent evaluation would require new recordings.')}</p>
+        </div>
         <details class="study-details"><summary>{tr('Как оценена точность','How accuracy was measured')}</summary>
           <p>{tr('Для каждой пары вычислен остаток eᵢ = yᵢ − ŷᵢ. MAE = Σ|eᵢ|/n; RMSE = √(Σeᵢ²/n); R² = 1 − Σeᵢ²/Σ(yᵢ − ȳ)². Знаменатель R² вычисляется отдельно для каждой поездки.','For each pair the residual is eᵢ = yᵢ − ŷᵢ. MAE = Σ|eᵢ|/n; RMSE = √(Σeᵢ²/n); R² = 1 − Σeᵢ²/Σ(yᵢ − ȳ)². The R² denominator is calculated separately for each trip.')}</p>
         </details>
@@ -211,13 +226,15 @@ const bitRows = [
           <text x="392" y="194" text-anchor="middle">x, RAW</text>
           {study.bins.map((rows,i)=><g class={i===0?'series-a':'series-b'}><polyline points={rows.map(p=>X(p.x)+','+yr(p.res)).join(' ')} class="res-line"/>{rows.map(p=><circle cx={X(p.x)} cy={yr(p.res)} r="3.7"><title>{i===0?'A':'B'} · x ≈ {fmt(p.x,1)} · e = {fmt(p.res,3)} · n = {p.n}</title></circle>)}</g>)}
         </svg></div>
+        <p>{tr('Общая ошибка скрывает различия между режимами. В диапазоне 90–99 RAW средний остаток на B равен −0,2962 м/с² по 34 парам. При среднем x = 93,15 модель даёт 1,805 м/с², а среднее наблюдение — 1,509 м/с². Здесь прямая систематически завышает ускорение. Для сравнения, на A в том же диапазоне средний остаток составляет +0,0297 м/с² по 10 парам.', 'The overall error hides differences between operating ranges. In the 90–99 RAW interval, the mean B residual is −0.2962 m/s² across 34 pairs. At mean x = 93.15, the model gives 1.805 m/s² while the mean observation is 1.509 m/s². The line overpredicts acceleration in this interval. In the same range on A, the mean residual is +0.0297 m/s² across 10 pairs.')}</p>
         <p class="note">{tr('Соседние отсчёты временного ряда автокоррелированы. Поэтому тысячи пар не являются тысячами независимых опытов; формальные p-значения и доверительные интервалы с предположением независимости здесь не заявлены.','Adjacent time-series samples are autocorrelated. Thousands of pairs are not thousands of independent experiments; formal p-values and confidence intervals assuming independent observations are therefore not asserted.')}</p>
       </article>
     </section>
     <section class="study-section" id="coverage">
       <div class="section-intro">
-        <p class="research-kicker">{tr('РЕЗУЛЬТАТЫ','RESULTS')}</p><h2>{tr('Карта изученности шины','CAN coverage map')}</h2>
-        <p>{tr('В отдельном аудите 13 сеансов от 29 ноября обнаружено 54 CAN ID и 2 432 фактически существующие битовые позиции (с учётом DLC). Из них 735 принимали оба значения. Классификация ниже относится именно к этим изменчивым позициям, а не ко всем функциям автомобиля.', 'In a separate audit of 13 sessions from 29 November, 54 CAN IDs and 2,432 actual bit positions (respecting DLC) were observed; 735 took both values. The classification below describes those varying positions, not all vehicle functions.')}</p>
+        <p class="research-kicker">{tr('03 · РЕЗУЛЬТАТ','03 · THE RESULT')}</p><h2>{tr('Карта изученности шины','CAN coverage map')}</h2>
+        <p>{tr('Вернёмся к вопросу о подписи на экране. Для D0 мы можем показать состояние стояночного тормоза. Для 0x036 — график расчётного ускорения с известной ошибкой. Подписывать его «Крутящий момент, Н·м» оснований пока нет. Для такой проверки потребуются синхронные измерения момента в разных режимах работы привода.', 'Back to the labels on the display. For D0 we can show the parking brake state. For 0x036 we can plot estimated acceleration with a measured error. A label reading “Torque, N·m” would go beyond the evidence. Testing that interpretation requires synchronized torque measurements across drivetrain operating modes.')}</p>
+        <p>{tr('Такое различие мы сохранили и на карте сигналов. В 13 сеансах от 29 ноября насчитали 54 идентификатора и 2 432 битовые позиции с учётом длины сообщений. Из них 735 менялись. У 17 позиций удалось подтвердить интерпретацию, ещё у 32 — чтение исходного значения. Именно эти 735 позиций показаны ниже. К 19 декабря архив вырос до 32 сеансов и 17,2 млн кадров.', 'We kept that distinction in the signal map. Across 13 sessions on 29 November we counted 54 IDs and 2,432 bit positions accounting for message length. Of the 735 positions that changed, 17 had a verified interpretation and another 32 had a verified raw reading. The chart covers those 735 positions. By 19 December the archive had grown to 32 sessions and 17.2 million frames.')}</p>
       </div>
       <div class="study-panel coverage-panel">
         <div class="coverage-top"><strong>735</strong><span>{tr('изменчивых битовых позиций','varying bit positions')}</span></div>
@@ -236,7 +253,7 @@ const bitRows = [
         <p>{tr('Открытая выборка содержит 4 653 реальные пары x и y из двух дорожных сессий. Идентификаторы сессий заменены на A/B; временные метки, последовательность событий, маршруты, идентификаторы автомобиля и прочие поля исключены. Строки отсортированы по x и y; порядок не отображает движение автомобиля.', 'The public subset contains 4,653 real x/y pairs from two road sessions. Session identifiers are replaced with A/B; timestamps, event sequence, routes, vehicle identifiers and other fields are excluded. Rows are sorted by x and y, not vehicle motion.')}</p>
       </div>
       <a class="data-download" href="/research/rx400h/road-pairs.csv" download>
-        <div class="file-icon" aria-hidden="true">CSV</div><div><strong>road-pairs.csv</strong><span>{tr('4 653 строки данных · три столбца · 66 КБ','4,653 data rows · three columns · 66 KB')}</span></div><b>{tr('Скачать','Download')}</b>
+        <div class="file-icon" aria-hidden="true">CSV</div><div><strong>road-pairs.csv</strong><span>{tr('4 653 строки данных · три столбца · около 72 КБ','4,653 data rows · three columns · about 72 KB')}</span></div><b>{tr('Скачать','Download')}</b>
       </a>
       <div class="table-wrap"><table class="study-table data-dictionary"><thead><tr><th>{tr('Столбец','Column')}</th><th>{tr('Описание','Description')}</th></tr></thead><tbody>
         <tr><th scope="row"><code>session</code></th><td>{tr('A — обучение, B — проверка','A — fit, B — validation')}</td></tr>
@@ -244,7 +261,7 @@ const bitRows = [
         <tr><th scope="row"><code>acceleration_m_s2</code></th><td>{tr('Ускорение из сглаженной скорости, м/с²','Acceleration from smoothed speed, m/s²')}</td></tr>
       </tbody></table></div>
       <p class="note">{tr('Для проверки в Excel: выделите строки A и вычислите коэффициенты линейной регрессии y по x; затем примените полученное уравнение к строкам B и сравните MAE и R². Округление экспортированного ускорения до 6 знаков не меняет приведённые метрики с указанной точностью.','To reproduce in Excel: select A rows and fit a linear regression of y on x; apply the resulting equation to B rows and compare MAE and R². Rounding exported acceleration to six decimals does not affect the reported precision.')}</p>
-      <p class="source-note">{tr('Источники: собственные экспериментальные записи от 29 ноября 2026 г., технический журнал R1-10, аудит R1-23 и сводный архивный расчёт от 19 декабря 2026 г. Числа регрессии пересчитаны по сохранённым обработанным рядам. XOR, OR и AND — стандартные операции; авторская составляющая — их сочетание с обучаемой фоновой маской и сценариями поиска сигналов. Заявление о мировой научной новизне не делается.', 'Sources: original experimental captures from 29 November 2026, technical log R1-10, audit R1-23 and archived corpus analysis of 19 December 2026. Regression metrics were recalculated from saved processed series. XOR, OR and AND are standard operations; the author’s contribution is their combination with a learnt background mask and signal-discovery experiments. No claim of global scientific novelty is made.')}</p>
+      <p class="source-note">{tr('Основа статьи — эксперименты 29 ноября и сводный архивный расчёт от 19 декабря 2026 года. По CSV можно повторить регрессию и анализ её ошибок. Для воспроизведения поиска битов и остальных корреляций нужны исходные записи, которые в открытую выборку не входят.', 'The article draws on the 29 November experiments and the archived analysis of 19 December 2026. The CSV lets readers repeat the regression and its error analysis. Reproducing the bit search and other correlations requires the original recordings, which are outside the public subset.')}</p>
     </section>
   </main>
   <footer class="site-footer"><div class="wrap footer-inner"><div><h2>LISKIN.ART</h2><p>{tr('Независимое инженерное исследование · декабрь 2026','Independent engineering research · December 2026')}</p></div><a class="back-link" href="#top">{tr('Наверх','Back to top')}</a></div></footer>

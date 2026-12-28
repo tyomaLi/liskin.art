@@ -26,11 +26,13 @@
 .study-metrics span { display:block; color:var(--secondary); font-size:.91rem; line-height:1.35; margin-top:.5rem; }
 .study-section { padding:clamp(2.8rem,5.5vw,5rem) 0 0; }
 .section-intro { max-width:57rem; margin-bottom:1.55rem; }
+.section-intro p + p { margin-top:.85rem; }
 .section-intro h2 { font-size:clamp(2rem,4vw,3.3rem); color:var(--text); font-weight:650; line-height:1.09; letter-spacing:-.055em; margin:.4rem 0 .9rem; }
 .study-main h3 { font-size:clamp(1.2rem,2vw,1.55rem); font-weight:650; line-height:1.25; letter-spacing:-.025em; }
 .section-intro h3 { margin:.5rem 0 .75rem; }
 .study-panel { background:var(--panel); border:1px solid var(--line); border-radius:.55rem; padding:clamp(1rem,3vw,2rem); margin:0 0 1.2rem; min-width:0; }
 .study-panel h3+p, .method-grid h3+p { margin-top:.7rem; }
+.study-panel > p + p { margin-top:.8rem; }
 .method-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.2rem; }
 .formula-card { margin-bottom:0; }
 .equation { font:500 clamp(1rem,2.1vw,1.55rem)/1.6 var(--mono); letter-spacing:-.045em; color:var(--text); overflow-wrap:anywhere; margin:1.1rem 0; }
@@ -95,6 +97,8 @@
 .study-details { margin-top:1.2rem; padding-top:.9rem; border-top:1px solid var(--line); }
 .study-details summary { color:var(--accent); cursor:pointer; font-weight:620; font-size:.93rem; }
 .study-details p { margin-top:.8rem; }
+.baseline-check { margin-top:1.5rem; padding:1.1rem 0 0; border-top:1px solid var(--line); }
+.baseline-check h3 + p { margin-top:.6rem; }
 .coverage-top { display:flex; align-items:baseline; gap:.7rem; flex-wrap:wrap; }
 .coverage-top strong { font-size:3.1rem; letter-spacing:-.06em; color:var(--accent); line-height:1; }
 .coverage-top span { color:var(--secondary); }
