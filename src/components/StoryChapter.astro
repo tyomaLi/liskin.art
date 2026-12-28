@@ -1,0 +1,14 @@
+---
+import type { Locale } from '../content/portfolio';
+type Passage = { date: string; title: string; paragraphs: string[] };
+interface Props { chapter: { id: string; ru: Passage; en: Passage }; locale: Locale; number: string }
+const { chapter, locale, number } = Astro.props;
+const passage = chapter[locale];
+---
+<section id={chapter.id} class="study-section story-chapter">
+  <header>
+    <a class="research-kicker" href="#contents" aria-label={locale === 'ru' ? 'К оглавлению' : 'Back to contents'}>{number} · {passage.date} ↑</a>
+    <h2>{passage.title}</h2>
+  </header>
+  <div>{passage.paragraphs.map(text => <p>{text}</p>)}</div>
+</section>

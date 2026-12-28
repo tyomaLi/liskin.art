@@ -1,4 +1,6 @@
 ---
+import StoryChapter from '../components/StoryChapter.astro';
+import chapters from '../content/rx400h-history.json';
 import { study } from '../content/rx400h';
 import { brand, routes, type Locale } from '../content/portfolio';
 import { metaCsp } from '../security';
@@ -9,6 +11,20 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const ru = locale === 'ru';
 const tr = (a: string, b: string) => ru ? a : b;
+const contents = [
+  ['origins', 'Замысел', 'The idea'],
+  ['diagnostics', 'Диагностика', 'Diagnostics'],
+  ['capture', 'Первые записи', 'Early recordings'],
+  ['method', 'Стояночный тормоз', 'Parking brake'],
+  ['controls', 'Двери и свет', 'Doors and lights'],
+  ['road', 'Городская поездка', 'On the road'],
+  ['sign', 'Ошибка в знаке', 'The sign error'],
+  ['statistics', 'Корреляция и регрессия', 'Correlation and regression'],
+  ['crosscheck', 'Синхронная проверка', 'Synchronized checks'],
+  ['coverage', 'Карта сигналов', 'Signal map'],
+  ['archive', 'От записей к программе', 'From recordings to software'],
+  ['data', 'Данные и расчёты', 'Data and calculations']
+];
 const url = { ru: '/research/rx400h/', en: '/en/research/rx400h/' };
 const title = tr('Как мы искали сигналы в CAN-шине Lexus RX400h', 'How we found signals on the Lexus RX400h CAN bus');
 const description = tr('Инженерная история о поиске сигналов в пассивных записях CAN и проверке их смысла по дорожным данным.', 'An engineering story about finding signals in passive CAN captures and checking their meaning against road data.');
@@ -85,7 +101,7 @@ const bitRows = [
         <h1>{ru ? <>Как мы искали сигналы в <span>CAN</span></> : <>How we found signals on <span>CAN</span></>}</h1>
         <p class="study-subtitle">{tr('Телеметрия гибрида Lexus RX400h','Lexus RX400h hybrid telemetry')}</p>
         <p class="lead">{tr('Мы хотели вывести на экран, как работает гибридный привод Lexus RX400h. Но какую подпись поставить у графика, если всё, что мы видим в записи, — номер сообщения и несколько байтов? С одним битом нам помог стояночный тормоз. Для другого сигнала понадобились две поездки и 4 653 пары наблюдений.', 'We wanted to show what the hybrid drivetrain in a Lexus RX400h was doing. But how do you label a graph when all you have is a message ID and a few bytes? For one bit, the parking brake gave us an answer. For another signal, it took two trips and 4,653 pairs of observations.')}</p>
-        <a class="primary-link" href="#method">{tr('Читать историю','Read the story')}</a>
+        <a class="primary-link" href="#origins">{tr('Читать историю','Read the story')}</a>
       </div>
       <aside class="hero-technical" aria-label={tr('Структура исследования','Research workflow')}>
         <div class="signal-line"><span>CAN</span><span class="signal-pulse"></span><span>RX400h</span></div>
@@ -101,11 +117,18 @@ const bitRows = [
       <div><strong>54</strong><span>{tr('ID в основном аудите','IDs in the core audit')}</span></div>
       <div><strong>4 653</strong><span>{tr('пар для регрессии','pairs for regression')}</span></div>
     </div>
+    <nav class="story-index" id="contents" aria-label={tr('Оглавление','Contents')}>
+      <p class="research-kicker">{tr('По главам','Chapters')}</p>
+      <ol>{contents.map(([id, labelRu, labelEn], i) => <li><a href={'#'+id}><span>{String(i+1).padStart(2,'0')}</span>{tr(labelRu,labelEn)}</a></li>)}</ol>
+    </nav>
+    <StoryChapter chapter={chapters.origins} locale={locale} number="01" />
+    <StoryChapter chapter={chapters.diagnostics} locale={locale} number="02" />
+    <StoryChapter chapter={chapters.capture} locale={locale} number="03" />
     <section class="study-section" id="method">
       <div class="section-intro">
-        <p class="research-kicker">{tr('01 · НАЧАЛО','01 · THE START')}</p>
+        <p class="research-kicker">{tr('04 · 29 НОЯБРЯ 2026','04 · 29 NOVEMBER 2026')}</p>
         <h2>{tr('Что меняется, когда мы нажимаем на педаль?', 'What changes when we press the pedal?')}</h2>
-        <p>{tr('Начали с того, что составили список величин, которые хотели видеть на экране. Затем перешли от названий параметров к пассивной записи CAN. Здесь и возникла первая трудность. Даже когда водитель ничего не делает, содержимое сообщений продолжает меняться. Если сравнить два кадра до и после нажатия на педаль стояночного тормоза, в разницу попадёт и этот фон.', 'We started with a list of quantities we wanted to display. Moving from parameter names to passive CAN recordings exposed the first problem. Messages keep changing even when the driver does nothing. Comparing two frames before and after pressing the parking brake pedal would pick up those background changes too.')}</p>
+        <p>{tr('Даже когда водитель ничего не делает, содержимое сообщений продолжает меняться. Если сравнить два кадра до и после нажатия на педаль стояночного тормоза, в разницу попадёт и этот фон.', 'Messages keep changing even when the driver does nothing. Comparing two frames before and after pressing the parking brake pedal would pick up those background changes too.')}</p>
         <p>{tr('Мы стали сравнивать каждый байт с первым кадром того же ID и фактической длины DLC. Сначала собирали изменявшиеся биты в фоновую маску, затем замораживали её. Так во время заданного действия оставались изменения в битах, которые до этого были стабильны.', 'We compared each byte with the first frame of the same ID and actual DLC. We first accumulated changing bits in a background mask, then froze it. During a chosen action, this left changes in bits that had previously been stable.')}</p>
       </div>
       <div class="section-intro inner-intro">
@@ -149,11 +172,14 @@ const bitRows = [
         </article>
       </div>
     </section>
+    <StoryChapter chapter={chapters.controls} locale={locale} number="05" />
+    <StoryChapter chapter={chapters.road} locale={locale} number="06" />
+    <StoryChapter chapter={chapters.sign} locale={locale} number="07" />
     <section class="study-section" id="statistics">
       <div class="section-intro">
-        <p class="research-kicker">{tr('02 · ПРОВЕРКА','02 · THE CHECK')}</p>
+        <p class="research-kicker">{tr('08 · СТАТИСТИКА','08 · STATISTICS')}</p>
         <h2>{tr('Как проверить сигнал, который меняется непрерывно?', 'How do we test a continuously varying signal?')}</h2>
-        <p>{tr('У тормоза есть два состояния. При разгоне такой подсказки нет. Как проверить, связан ли код в сообщении 0x036 с тягой? Если связь есть, то при больших значениях кода мы ожидаем в среднем большего продольного ускорения. Оценить его можно по тому, как меняется скорость автомобиля.', 'The parking brake has two states. Acceleration gives us no such shortcut. If the code in message 0x036 is related to traction, we would expect higher values to coincide with greater longitudinal acceleration on average. We could estimate that acceleration from changes in vehicle speed.')}</p>
+        <p>{tr('Теперь у нас есть два ряда чисел. Как проверить, связан ли код в сообщении 0x036 с тягой? Если связь есть, то при больших значениях кода мы ожидаем в среднем большего продольного ускорения. Оценить его можно по тому, как меняется скорость автомобиля.', 'We now have two series of numbers. If the code in message 0x036 is related to traction, we would expect higher values to coincide with greater longitudinal acceleration on average. We could estimate that acceleration from changes in vehicle speed.')}</p>
         <p>{tr('В двух дорожных записях от 29 ноября было 416 581 и 641 174 кадра. Для каждой поездки мы свели сигналы на общую сетку с шагом 100 мс. Теперь каждому значению кода можно было сопоставить оценку ускорения за тот же момент. Сравнение повторили отдельно для каждой поездки, чтобы увидеть, сохраняется ли связь.', 'The two road recordings from 29 November contained 416,581 and 641,174 frames. Within each trip we aligned signals on a 100 ms grid, pairing codes with acceleration estimates at matching times. We repeated the comparison for each trip to see whether the relationship held up.')}</p>
       </div>
       <article class="study-panel">
@@ -230,9 +256,10 @@ const bitRows = [
         <p class="note">{tr('Соседние отсчёты временного ряда автокоррелированы. Поэтому тысячи пар не являются тысячами независимых опытов; формальные p-значения и доверительные интервалы с предположением независимости здесь не заявлены.','Adjacent time-series samples are autocorrelated. Thousands of pairs are not thousands of independent experiments; formal p-values and confidence intervals assuming independent observations are therefore not asserted.')}</p>
       </article>
     </section>
+    <StoryChapter chapter={chapters.crosscheck} locale={locale} number="09" />
     <section class="study-section" id="coverage">
       <div class="section-intro">
-        <p class="research-kicker">{tr('03 · РЕЗУЛЬТАТ','03 · THE RESULT')}</p><h2>{tr('Карта изученности шины','CAN coverage map')}</h2>
+        <p class="research-kicker">{tr('10 · РЕЗУЛЬТАТЫ','10 · RESULTS')}</p><h2>{tr('Карта изученности шины','CAN coverage map')}</h2>
         <p>{tr('Вернёмся к вопросу о подписи на экране. Для D0 мы можем показать состояние стояночного тормоза. Для 0x036 — график расчётного ускорения с известной ошибкой. Подписывать его «Крутящий момент, Н·м» оснований пока нет. Для такой проверки потребуются синхронные измерения момента в разных режимах работы привода.', 'Back to the labels on the display. For D0 we can show the parking brake state. For 0x036 we can plot estimated acceleration with a measured error. A label reading “Torque, N·m” would go beyond the evidence. Testing that interpretation requires synchronized torque measurements across drivetrain operating modes.')}</p>
         <p>{tr('Такое различие мы сохранили и на карте сигналов. В 13 сеансах от 29 ноября насчитали 54 идентификатора и 2 432 битовые позиции с учётом длины сообщений. Из них 735 менялись. У 17 позиций удалось подтвердить интерпретацию, ещё у 32 — чтение исходного значения. Именно эти 735 позиций показаны ниже. К 19 декабря архив вырос до 32 сеансов и 17,2 млн кадров.', 'We kept that distinction in the signal map. Across 13 sessions on 29 November we counted 54 IDs and 2,432 bit positions accounting for message length. Of the 735 positions that changed, 17 had a verified interpretation and another 32 had a verified raw reading. The chart covers those 735 positions. By 19 December the archive had grown to 32 sessions and 17.2 million frames.')}</p>
       </div>
@@ -243,17 +270,18 @@ const bitRows = [
         <p class="note">{tr('Статус «уверенный кандидат» не равен установленному физическому назначению. Постоянные в этой выборке биты не объявляются резервными.', 'A strong candidate is not the same as an established physical meaning. Bits constant in this dataset are not declared reserved.')}</p>
       </div>
       <div class="method-grid application-grid">
-        <article><h3>{tr('Применение в программе','Application in software')}</h3><p>{tr('Метод реализован в инструменте CAN Inspector: обучение и заморозка масок в реальном времени, отображение текущих и накопленных изменений, фильтрация записи, графики декодируемых полей и офлайн-проверка гипотез. Разработка продолжена для визуализации телеметрии гибридного привода.', 'The method is implemented in CAN Inspector: real-time learning and freezing of masks, display of current and cumulative changes, capture filtering, plots of decoded fields, and offline hypothesis validation. Development continues toward hybrid powertrain telemetry visualization.')}</p></article>
-        <article><h3>{tr('Ограничения','Limitations')}</h3><p>{tr('Бит, изменившийся на обучении, будет исключён до повторного обучения. Редкие фоновые события могут создавать ложные кандидаты. Ускорение получено из скорости, а не независимого акселерометра; линейная связь не равна измерению момента. Результаты относятся к исследованному автомобилю, условиям и записям. Только наблюдение и офлайн-анализ, без команд управления автомобилем.', 'A bit changing during learning is excluded until retraining. Rare background events can produce false candidates. Acceleration was derived from speed rather than an independent accelerometer; association is not a torque measurement. Results apply to the vehicle, conditions and records examined. Observation and offline analysis only, without vehicle actuation.')}</p></article>
+        <article><h3>{tr('Что считать подтверждением?', 'What counts as evidence?')}</h3><p>{tr('Для отдельного бита мы можем повторить действие и сверить оба состояния. Для числа нужны ещё знак, масштаб и единицы измерения. Поэтому на карте отдельно отмечены позиции, где мы научились читать код, но пока не можем дать ему физическую интерпретацию.', 'We can test a bit by repeating an action and checking both states. A number also requires a sign, scale and unit. The map distinguishes positions where we can read a code but have yet to establish its physical meaning.')}</p></article>
+        <article><h3>{tr('Ограничения','Limitations')}</h3><p>{tr('Бит, изменившийся на обучении, будет исключён до повторного обучения. Редкие фоновые события могут создавать ложные кандидаты. Ускорение получено из скорости, а не независимого акселерометра; линейная связь не равна измерению момента. Результаты относятся к исследованному автомобилю, условиям и записям. В опытах с пассивной записью CAN мы не отправляли команд управления автомобилем.', 'A bit changing during learning is excluded until retraining. Rare background events can produce false candidates. Acceleration was derived from speed rather than an independent accelerometer; association is not a torque measurement. Results apply to the vehicle, conditions and records examined. We sent no vehicle control commands during passive CAN capture.')}</p></article>
       </div>
     </section>
+    <StoryChapter chapter={chapters.archive} locale={locale} number="11" />
     <section class="study-section data-section" id="data">
       <div class="section-intro">
-        <p class="research-kicker">{tr('ВОСПРОИЗВОДИМОСТЬ','REPRODUCIBILITY')}</p><h2>{tr('Данные для повторного расчёта','Data to reproduce the calculation')}</h2>
+        <p class="research-kicker">{tr('12 · ВОСПРОИЗВОДИМОСТЬ','12 · REPRODUCIBILITY')}</p><h2>{tr('Данные для повторного расчёта','Data to reproduce the calculation')}</h2>
         <p>{tr('Открытая выборка содержит 4 653 реальные пары x и y из двух дорожных сессий. Идентификаторы сессий заменены на A/B; временные метки, последовательность событий, маршруты, идентификаторы автомобиля и прочие поля исключены. Строки отсортированы по x и y; порядок не отображает движение автомобиля.', 'The public subset contains 4,653 real x/y pairs from two road sessions. Session identifiers are replaced with A/B; timestamps, event sequence, routes, vehicle identifiers and other fields are excluded. Rows are sorted by x and y, not vehicle motion.')}</p>
       </div>
       <a class="data-download" href="/research/rx400h/road-pairs.csv" download>
-        <div class="file-icon" aria-hidden="true">CSV</div><div><strong>road-pairs.csv</strong><span>{tr('4 653 строки данных · три столбца · около 72 КБ','4,653 data rows · three columns · about 72 KB')}</span></div><b>{tr('Скачать','Download')}</b>
+        <div class="file-icon" aria-hidden="true">CSV</div><div><strong>road-pairs.csv</strong><span>{tr('4 653 строки данных · три столбца · около 68 КБ','4,653 data rows · three columns · about 68 KB')}</span></div><b>{tr('Скачать','Download')}</b>
       </a>
       <div class="table-wrap"><table class="study-table data-dictionary"><thead><tr><th>{tr('Столбец','Column')}</th><th>{tr('Описание','Description')}</th></tr></thead><tbody>
         <tr><th scope="row"><code>session</code></th><td>{tr('A — обучение, B — проверка','A — fit, B — validation')}</td></tr>
@@ -261,7 +289,7 @@ const bitRows = [
         <tr><th scope="row"><code>acceleration_m_s2</code></th><td>{tr('Ускорение из сглаженной скорости, м/с²','Acceleration from smoothed speed, m/s²')}</td></tr>
       </tbody></table></div>
       <p class="note">{tr('Для проверки в Excel: выделите строки A и вычислите коэффициенты линейной регрессии y по x; затем примените полученное уравнение к строкам B и сравните MAE и R². Округление экспортированного ускорения до 6 знаков не меняет приведённые метрики с указанной точностью.','To reproduce in Excel: select A rows and fit a linear regression of y on x; apply the resulting equation to B rows and compare MAE and R². Rounding exported acceleration to six decimals does not affect the reported precision.')}</p>
-      <p class="source-note">{tr('Основа статьи — эксперименты 29 ноября и сводный архивный расчёт от 19 декабря 2026 года. По CSV можно повторить регрессию и анализ её ошибок. Для воспроизведения поиска битов и остальных корреляций нужны исходные записи, которые в открытую выборку не входят.', 'The article draws on the 29 November experiments and the archived analysis of 19 December 2026. The CSV lets readers repeat the regression and its error analysis. Reproducing the bit search and other correlations requires the original recordings, which are outside the public subset.')}</p>
+      <p class="source-note">{tr('Ход работы восстановлен по журналу исследований за ноябрь и декабрь 2026 года. В основе статистического разбора лежат записи от 29 ноября. Число сеансов и объём архива приведены на 19 декабря. По CSV можно повторить регрессию и анализ её ошибок. Для воспроизведения поиска битов и остальных корреляций нужны исходные записи, которые в открытую выборку не входят.', 'The narrative follows the research log for November and December 2026. The statistical analysis uses recordings from 29 November. Archive totals are as of 19 December. The CSV lets readers repeat the regression and its error analysis. Reproducing the bit search and other correlations requires the original recordings, which are outside the public subset.')}</p>
     </section>
   </main>
   <footer class="site-footer"><div class="wrap footer-inner"><div><h2>LISKIN.ART</h2><p>{tr('Независимое инженерное исследование · декабрь 2026','Independent engineering research · December 2026')}</p></div><a class="back-link" href="#top">{tr('Наверх','Back to top')}</a></div></footer>

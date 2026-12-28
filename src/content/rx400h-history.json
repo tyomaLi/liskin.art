@@ -1,0 +1,194 @@
+{
+  "origins": {
+    "id": "origins",
+    "ru": {
+      "date": "26 ноября 2026",
+      "title": "Экран, которого нам не хватало",
+      "paragraphs": [
+        "Мы начали с экрана для гибридного Lexus RX400h. На нём хотелось видеть, как меняется работа машины в поездке. Когда бензиновый двигатель подключается к движению? Как ведут себя электромоторы при разгоне и торможении? Что происходит с запасом энергии в батарее? Мы представляли себе горизонтальный лаунчер, где скорость, положение селектора и обороты соседствуют с потоками мощности. Расход топлива занимал своё место рядом с гибридной частью.",
+        "Постепенно замысел превратился в список величин. Одни требовались постоянно, другие пригодились бы при разборе конкретной ситуации. Скорости отдельных колёс, например, помогли бы изучать торможение и повороты. Мы обсуждали и то, как показать торможение. На схеме хотелось разделить рекуперативную и фрикционную части, а для такой шкалы требовались данные, которым можно доверять. Мы оставили эту задачу в списке проверок. На основном экране мы оставляли место для того, что можно прочитать одним взглядом. Чем подробнее становился список, тем заметнее был пробел между рисунком интерфейса и данными, которые автомобиль действительно отдавал.",
+        "За ответами мы обратились к диагностическим описаниям Techstream. В базе встречались названия параметров, сведения об адресах блоков, запросах и способах вычисления показаний. Эти сведения давали отправную точку для декодирования. Мы сопоставляли записи с уже знакомыми диагностическими величинами и проверяли, правильно ли прочитаны поля самой базы. Повторный разбор показал, что некоторые сопоставления зависели от индексации строк. Их пришлось пересмотреть.",
+        "Мы стали различать несколько ступеней уверенности. Название в базе подсказывало смысл, формула позволяла получить число, а проверка на автомобиле показывала, насколько этому числу можно доверять в конкретных условиях. Даже правдоподобное значение требовало внимания к единицам и длине ответа. Список для лаунчера постепенно превратился в программу проверок. Следующим шагом было открыть настоящий диагностический ответ и посмотреть, какие из предполагаемых полей в нём действительно присутствуют."
+      ]
+    },
+    "en": {
+      "date": "26 November 2026",
+      "title": "The screen we wanted",
+      "paragraphs": [
+        "We started with a screen for a Lexus RX400h hybrid. We wanted to see how the car’s behavior changed over the course of a drive. When did the gasoline engine contribute to motion? How did the electric motors behave under acceleration and braking? What happened to the energy stored in the battery? We pictured a landscape launcher with speed, selector position and engine RPM alongside the power flows. Fuel consumption had a place beside the hybrid information.",
+        "Gradually, the idea became a list of quantities. Some were needed all the time, while others would help us examine a particular situation. Individual wheel speeds, for example, could help us study braking and cornering. We also discussed how to show braking. On the diagram, we wanted to separate the regenerative and friction components, and a scale like that required data we could trust. We left the question in the test plan. On the main screen we left room for information we could read at a glance. As the list grew more detailed, the gap between the interface drawing and the data the car actually supplied became clearer.",
+        "We turned to the diagnostic descriptions in Techstream for answers. The database contained parameter names, information about controller addresses and requests, and ways to calculate readings. That information gave us a starting point for decoding. We compared entries with familiar diagnostic quantities and checked whether we had read the database fields correctly. A closer examination showed that some matches depended on how the strings were indexed. We had to reconsider them.",
+        "We began to distinguish several levels of confidence. A name in the database suggested a meaning, a formula produced a number, and a test on the car showed how much we could trust that number under particular conditions. Even a plausible value called for a check of its units and the response length. The launcher’s list gradually became a test plan. The next step was to open a real diagnostic response and see which of the proposed fields were actually present."
+      ]
+    }
+  },
+  "diagnostics": {
+    "id": "diagnostics",
+    "ru": {
+      "date": "27–28 ноября 2026",
+      "title": "Когда ответ стал виден целиком",
+      "paragraphs": [
+        "Мы перенесли часть формул в тестовый профиль Car Scanner и сравнили записанные показания с привычными диагностическими датчиками. В дорожном CSV одни столбцы менялись, другие оставались постоянными, некоторые вовсе не появились. Причины могли лежать в разных местах. Запрос мог не получить ответа, профиль мог обращаться к неподходящему адресу, а декодер мог ждать байты, которых в сообщении не было. По одной пустой ячейке выбрать объяснение было невозможно.",
+        "Поэтому мы открыли диагностический терминал и посмотрели на сам обмен. Ответ гибридного блока приходил последовательностью кадров ISO-TP. Первый кадр сообщал длину сообщения, следующие продолжали его, а в конце оставалось заполнение. Мы восстановили полезные данные и сверили их границы с предположениями из базы. Некоторые ожидаемые байты оказались за пределами ответа. Пришлось убрать из разбора поля, которые в этом сообщении просто не передавались.",
+        "Стояночный тормоз оказался удобным ориентиром. Его состояние можно проверить прямо на месте, а опыт повторить, не трогаясь с парковки. Мы сравнивали ответы при включённом и отпущенном тормозе. Позже мы вернулись к этому же действию с другим вопросом. Получится ли увидеть его в обычном потоке сообщений, если ничего у машины не запрашивать?",
+        "С климатом путь оказался сложнее. Попытки установить связь заканчивались ошибкой ещё до получения показаний. Менять формулу пересчёта здесь было бессмысленно. Мы вернулись к штатной диагностике и посмотрели, как она общается с автомобилем. Пришлось разделить две задачи. Сначала убедиться, что удаётся получить нужный ответ, и лишь потом разбирать его содержимое."
+      ]
+    },
+    "en": {
+      "date": "27–28 November 2026",
+      "title": "When we could see the whole response",
+      "paragraphs": [
+        "We moved some formulas into a Car Scanner test profile and compared the recorded readings with familiar diagnostic sensors. In the road CSV, some columns changed, others stayed constant, and some never appeared. The reasons could lie in several places. A request might go unanswered, a profile might use the wrong address, or a decoder might expect bytes absent from the message. An empty cell alone could not tell us which explanation fit.",
+        "That led us to open the diagnostic terminal and inspect the exchange itself. The hybrid controller’s response arrived as a sequence of ISO-TP frames. The first frame announced the message length, the following frames continued it, and padding remained at the end. We reconstructed the useful data and checked its boundaries against the assumptions in the database. Some expected bytes fell beyond the end of the response. We had to remove fields that this message never carried.",
+        "The parking brake was a convenient reference. We could check its state directly and repeat the experiment without leaving the parking space. We compared replies with the brake engaged and released. Later we returned to the same action with another question. Could we see it in everyday traffic on the bus without requesting anything from the car?",
+        "Climate control proved harder to reach. Our attempts to establish communication ended in errors before we received a reading. Changing a conversion formula could do nothing here. We went back to the factory diagnostics to see how they communicated with the car. We had to separate two tasks. First establish that we could obtain the right response, then interpret its contents."
+      ]
+    }
+  },
+  "capture": {
+    "id": "capture",
+    "ru": {
+      "date": "27–29 ноября 2026",
+      "title": "От переполненного буфера к записи шины",
+      "paragraphs": [
+        "К пассивному прослушиванию мы обратились ещё накануне записи обмена Techstream. Хотелось увидеть сообщения, которые блоки передают сами, и проследить их изменения во времени. В терминале адаптера мы включили вывод потока CAN. На экране появились идентификаторы и байты, затем вывод оборвался сообщением BUFFER FULL. Повторные запуски давали ещё несколько полных кадров и снова упирались в переполнение. Последняя строка могла остаться обрезанной.",
+        "Эти короткие фрагменты позволили сравнить отдельные сообщения. Для исследования движения они почти ничего не говорили о времени. Между кадрами не было надёжной последовательности отметок, а неизвестные промежутки мешали связать изменения с действиями водителя. Мы попробовали сузить поток фильтром. Видимого результата получить не удалось, и без ответов на отдельные команды причина осталась открытой. Мы решили перейти к интерфейсу J2534 и проверить, сможет ли он записывать поток дольше.",
+        "На следующем этапе драйвер принял режим прослушивания, и мы получили записи кадров с отметками времени. Мы проверяли идентификаторы, длины и содержимое, отмечали события и следили за состоянием очереди записи. Отсутствие потерь в очереди ещё не гарантировало полноты захвата на физической шине. Зато теперь можно было возвращаться к одному и тому же участку записи и смотреть, что происходило до действия, во время него и после.",
+        "Для такого разбора мы развивали CAN Inspector. Инструмент помогал сохранять кадры, смотреть текущие изменения и сравнивать их с накопленной историей. В потоке быстро обнаружилось затруднение. Одни биты менялись постоянно, другие оставались спокойными до конкретного действия. При простом просмотре оба вида изменений смешивались. Даже знакомый идентификатор содержал байты, смысл которых оставался неизвестным."
+      ]
+    },
+    "en": {
+      "date": "27–29 November 2026",
+      "title": "From a full buffer to a bus recording",
+      "paragraphs": [
+        "We had already tried passive listening before capturing the Techstream exchange. We wanted to see the messages the controllers transmitted on their own and follow their changes over time. In the adapter terminal we started the CAN stream. Identifiers and bytes appeared on the screen, then the output stopped with a BUFFER FULL message. Repeated starts yielded a few more complete frames before the buffer filled again. The last line could be cut short.",
+        "Those fragments let us compare individual messages. For studying motion, they told us very little about time. We lacked reliable timestamps between frames, and unknown gaps made it hard to connect changes to the driver’s actions. We tried to narrow the stream with a filter. We saw no result, and without the replies to individual commands the cause remained open. We decided to move to a J2534 interface and see whether it could record the stream for longer.",
+        "At the next stage the driver accepted listening mode, and we obtained frame recordings with timestamps. We checked identifiers, lengths and payloads, marked events, and watched the recording queue. A queue with no losses still could not guarantee a complete capture on the physical bus. We could now return to the same part of a recording and see what happened before, during and after an action.",
+        "We developed CAN Inspector to support that work. The tool helped us save frames, view current changes and compare them with the accumulated history. A difficulty soon emerged in the stream. Some bits changed constantly, while others stayed quiet until a particular action. In a simple view the two kinds of change mixed together. Even a familiar identifier contained bytes whose meaning remained unknown."
+      ]
+    }
+  },
+  "road": {
+    "id": "road",
+    "ru": {
+      "date": "29 ноября 2026",
+      "title": "Что меняется на городской дороге",
+      "paragraphs": [
+        "Опыт со стояночным тормозом давал удобную отправную точку. Мы знали, какое действие повторяется, и могли искать его след в потоке кадров. На городской дороге такой подсказки для каждого изменения уже не было. Автомобиль разгонялся, замедлялся, двигался задним ходом, а по шине одновременно шли сообщения разных систем. Нам предстояло понять, какие поля можно сопоставить с движением и как не принять совпадение за расшифровку.",
+        "Начали со скоростей. Мы сравнили скорость автомобиля с полями, которые предположительно описывали вращение колёс. Связь оказалась очень тесной для всех четырёх. Это помогло выделить семейство сигналов, но само по себе ещё не позволяло уверенно назвать колесо для каждого поля. Когда машина едет прямо, колёса движутся почти одинаково. Чтобы различить их, нужны моменты, когда показания расходятся, и независимая проверка. В повороте внешнее колесо проходит больший путь, и разница скоростей становится полезной подсказкой.",
+        "Задний ход напомнил ещё об одной ловушке. Число может описывать величину скорости и оставаться положительным при движении в обе стороны. Направление приходится искать отдельно. Мы смотрели на знак полей вместе с положением селектора и изменением скорости. При этом знак тягового поля мог характеризовать направление тяги, поэтому его нельзя автоматически считать знаком скорости или электрического тока. Одна и та же поездка позволяла проверить несколько трактовок, но не давала оснований объявить их равнозначными.",
+        "Для следующего шага мы свели дорожные сигналы к общей временной сетке. Так стало возможно сопоставлять значения, которые приходили с разной частотой. Из сглаженной скорости мы получили оценку ускорения и использовали её как ориентир для сравнения продольных полей. Этот ориентир зависел от самой скорости, поэтому он не заменял независимый датчик. Зато он давал способ увидеть, какие кандидаты меняются вместе с движением и где такая связь начинает расходиться с ожиданиями."
+      ]
+    },
+    "en": {
+      "date": "29 November 2026",
+      "title": "What changes on a city road",
+      "paragraphs": [
+        "The parking-brake experiment gave us a convenient starting point. We knew which action was being repeated and could look for its trace in the stream of frames. On a city road, we had no such cue for every change. The car accelerated, slowed down and moved in reverse while messages from different systems travelled across the bus. We had to decide which fields could be compared with motion and how to avoid mistaking coincidence for decoding.",
+        "We started with speed. We compared vehicle speed with fields thought to describe wheel rotation. All four showed a very close relationship. That helped identify a family of signals, although it did not by itself tell us which wheel belonged to each field. When the car travels straight, the wheels move at nearly the same speed. Distinguishing them calls for moments when readings diverge and for an independent check. In a turn, the outside wheel travels farther, making a difference in speed a useful clue.",
+        "Reverse brought another trap into view. A number can describe the magnitude of speed and remain positive in either direction. Direction has to be found separately. We examined field signs alongside the selector position and changes in speed. The sign of a traction field could describe the direction of traction, so we could not automatically read it as the sign of speed or electrical current. The trip let us examine several interpretations without treating them as interchangeable.",
+        "For the next step, we aligned the road signals on a common time grid. This let us compare values arriving at different rates. We derived an acceleration estimate from smoothed speed and used it as a reference for comparing longitudinal fields. Because the reference depended on speed itself, it could not replace an independent sensor. It did show which candidates varied with motion and where the relationship began to depart from expectations."
+      ]
+    }
+  },
+  "crosscheck": {
+    "id": "crosscheck",
+    "ru": {
+      "date": "Декабрь 2026",
+      "title": "Когда одной корреляции стало мало",
+      "paragraphs": [
+        "Высокая корреляция помогла сузить поиск. Но на разгоне одновременно растут и скорость, и требуемая тяга, а электрические величины тоже могут меняться. Если смотреть только на график двух рядов, разные объяснения порой выглядят убедительно. Нам хотелось понять, что именно показывает тяговое поле и можно ли переносить его трактовку с одной поездки на другую.",
+        "Для этого мы перешли к синхронным сверкам пассивного CAN с диагностическими показаниями. Оба потока описывают работу одной машины, но обновляются в разное время. Мы сопоставляли близкие по времени отсчёты и следили за тем, чтобы не принять задержку или редкое обновление за изменение физического смысла. Сравнение между поездками помогало заметить, сохраняется ли выбранное правило в других условиях.",
+        "Мы держали открытыми несколько объяснений. Поле могло быть связано с током батареи, моментом электромашины или запросом тяги. У этих величин есть причины двигаться вместе, но они описывают разные стороны работы гибрида. Разгон сам по себе не доказывает разряд батареи. Поэтому мы сравнивали не только направление изменений, но и поведение при равномерном движении, торможении и смене направления.",
+        "Вернувшись к полю 0x036, мы задавали каждому объяснению отдельный вопрос. Для гипотезы о токе важен обмен энергией с батареей. Для гипотезы о моменте важно механическое действие электромашины. Запрос тяги может меняться раньше, чем автомобиль заметно ускорится. Мы искали участки, где эти ожидания расходятся. Если же все величины менялись согласованно, такой участок мало помогал выбрать между гипотезами.",
+        "Особенно полезными оказались переходы между режимами. В установившемся состоянии несколько гипотез могут давать похожую картину, а при переходе различия становятся заметнее. Здесь важен порядок событий и время, прошедшее между отсчётами. Даже удачное совпадение с диагностикой оставляет вопрос о том, является ли поле запросом или измеренным значением. Для ответа нужны повторные наблюдения и условия, в которых конкурирующие объяснения дают разные ожидания."
+      ]
+    },
+    "en": {
+      "date": "December 2026",
+      "title": "When correlation was no longer enough",
+      "paragraphs": [
+        "A high correlation narrowed the search. During acceleration, however, speed and requested traction can rise together, while electrical quantities may change as well. On a plot of two series, different explanations can look convincing. We wanted to understand what the traction field represented and whether its interpretation would carry from one trip to another.",
+        "We moved to synchronous comparisons between passive CAN data and diagnostic readings. Both streams describe the same vehicle, but they update at different times. We matched observations close in time and watched for delays or infrequent updates that could be mistaken for a change in physical meaning. Comparing trips helped us see whether the chosen rule held under other conditions.",
+        "We kept several explanations open. The field might relate to battery current, electric-machine torque or a traction request. These quantities have reasons to move together, but describe different aspects of hybrid operation. Acceleration alone does not establish that the battery is discharging. We therefore compared the direction of changes and the behavior during steady travel, braking and changes of direction.",
+        "Returning to field 0x036, we asked a separate question of each explanation. A current hypothesis concerns energy exchange with the battery. A torque hypothesis concerns the mechanical action of the electric machine. A traction request can change before the vehicle noticeably accelerates. We looked for stretches where these expectations diverged. When all the quantities moved together, that stretch did little to distinguish the hypotheses.",
+        "Transitions between modes were particularly useful. In a steady state, several hypotheses can produce a similar picture, while differences may become clearer during a transition. The order of events and the time between observations matter here. Even a close match with diagnostics leaves open whether the field is a request or a measured value. Answering that calls for repeated observations under conditions where the competing explanations make different predictions."
+      ]
+    }
+  },
+  "archive": {
+    "id": "archive",
+    "ru": {
+      "date": "19 декабря 2026",
+      "title": "От отдельных находок к рабочему архиву",
+      "paragraphs": [
+        "У архива появилось неожиданное преимущество. При изменении одной формулы нам больше не нужно было заново совершать ту же поездку. Можно открыть прежнюю запись, оставить неизменными действия водителя и дорожную обстановку и посмотреть, что изменит только новая расшифровка. Сравнение двух вариантов чтения 0x036 — пример такой проверки.",
+        "К 19 декабря мы могли повторить анализ на 32 сеансах. Вместе они содержали около 17,2 млн кадров. Большой объём сам по себе не подтверждает гипотезу. Он полезен тем, что позволяет возвращаться к прежним предположениям и проверять их в разных условиях. Мы старались сохранять различие между наблюдаемым изменением, рабочей интерпретацией и подтверждённым смыслом. Так отрицательный результат тоже оставался частью исследования и помогал не повторять тот же поиск без новых оснований.",
+        "Эти принципы мы перенесли в CAN Inspector. Инструмент обучает и фиксирует фоновые маски, показывает текущие и накопленные изменения, помогает отбирать кадры и строить графики полей. Запись можно анализировать офлайн, возвращаясь к выбранному участку и сравнивая гипотезы. Для нас было важно сохранить путь от исходного наблюдения до графика, чтобы красивое совпадение можно было проверить по данным.",
+        "В архивной работе мы также сопоставляли оценку расхода с изменением уровня топлива. Здесь особенно важно помнить о масштабе и условиях калибровки. Даже согласованное изменение двух показателей ещё не делает каждый из них точным измерителем. Подобные проверки помогают сформулировать следующую гипотезу, но не заменяют независимого эталона.",
+        "В итоге у нас появился способ превращать пассивные записи в понятную телеметрию гибрида и одновременно видеть границы расшифровки. Открытыми остаются физический смысл части полей, поведение при переходах и переносимость оценок на новые поездки. Следующий шаг зависит от конкретного вопроса. Там, где уже хватает согласованных записей, можно уточнять модель, а там, где гипотезы неразличимы, нужен новый проверочный опыт."
+      ]
+    },
+    "en": {
+      "date": "19 December 2026",
+      "title": "From individual findings to a working archive",
+      "paragraphs": [
+        "The archive had an unexpected benefit. Changing a formula no longer meant trying to repeat the same drive. We could open an earlier recording, hold the driving and road conditions fixed and see what changed solely because of the new interpretation. Comparing two ways of reading 0x036 illustrates that check.",
+        "We then assembled an archived analysis of 32 unique sessions and about 17.2 million frames. Volume alone does not confirm a hypothesis. Its value lies in letting us revisit earlier assumptions under different conditions. We kept observed changes separate from working interpretations and confirmed meanings. A negative result could then remain part of the research and help us avoid repeating a search without a new reason.",
+        "We carried these principles into CAN Inspector. The tool learns and freezes background masks, shows current and accumulated changes, helps select frames and plots fields. A recording can be analysed offline, allowing us to return to a section and compare hypotheses. We wanted to preserve the path from the original observation to the plot so that an attractive match could be checked against the data.",
+        "In the archive work, we also compared an estimate of fuel consumption with changes in fuel level. Scale and calibration conditions matter here. Two quantities can change together without either becoming an accurate measurement. Comparisons like these help frame the next hypothesis, but cannot replace an independent reference.",
+        "We ended up with a way to turn passive recordings into understandable hybrid telemetry while keeping the limits of decoding visible. The physical meaning of some fields, their behavior in transitions and the transfer of estimates to new trips remain open. The next step depends on the question. Where consistent recordings suffice, we can refine a model. Where hypotheses remain indistinguishable, we need another test."
+      ]
+    }
+  },
+  "controls": {
+    "id": "controls",
+    "ru": {
+      "date": "29 ноября 2026",
+      "title": "Зачем открывать двери по одной",
+      "paragraphs": [
+        "За опытом с тормозом скрывалась неудобная для нас подробность. Два бита могли шесть раз подряд сработать одновременно. Если повторить тот же опыт ещё шесть раз, мы станем увереннее в совпадении. А как понять, почему они совпадают?",
+        "Хороший пример дала проверка боковых дверей. Представим, что во всей записи водитель открыл и закрыл только свою дверь. Один бит может означать «открыта водительская дверь», другой — «открыта хотя бы одна дверь». В таком опыте графики будут одинаковыми до последней точки. Выбирать между версиями по числу совпадений бесполезно.",
+        "Поэтому в журнале появились отдельные циклы для каждой двери. Закрывали одну, возвращались в исходное состояние и открывали следующую. Самый интересный момент в такой записи — открытие другой двери. Именно здесь две версии впервые дают разные предсказания. А возвращение к закрытому состоянию позволяет проверить, сбрасывается ли признак.",
+        "Похожая задача возникла со светом. В общей записи рядом оказались переключения освещения, рециркуляции и селектора. Мы повторили опыт с освещением отдельно, а для автоматического режима выделили собственную проверку. Положение переключателя, освещённость и фактическое включение ламп — три разных вопроса к одной записи.",
+        "Так изменился порядок работы. Прежде чем делать следующую запись, мы старались придумать действие, при котором две правдоподобные расшифровки разойдутся. Для двери такое действие легко назвать. В движении почти любое действие водителя меняет сразу несколько величин."
+      ]
+    },
+    "en": {
+      "date": "29 November 2026",
+      "title": "Why we opened one door at a time",
+      "paragraphs": [
+        "The parking brake experiment left us with an awkward detail. Two bits could switch together six times in a row. Six more repetitions might make us more confident in the coincidence. How could we tell why they coincided?",
+        "The side doors provided a useful example. Imagine a recording in which the driver only opens and closes the driver’s door. One bit might mean “driver’s door open” and another “any door open”. Both traces would match down to the last sample. Counting matches would tell us nothing about which interpretation to choose.",
+        "We recorded separate cycles for each door, closing one and returning to the starting state before opening the next. The interesting moment comes when a different door opens. That is where the two hypotheses first make different predictions. Closing the door again checks whether the flag clears.",
+        "Lighting raised a similar question. One recording included changes to the lights, air recirculation and gear selector. We repeated the lighting test in isolation and gave automatic mode a separate trial. Switch position, ambient light and whether the lamps are actually on are three different questions.",
+        "That changed the way we planned a capture. We tried to find an action that would make two plausible interpretations disagree. For a door, the action is easy to name. On the road, almost anything the driver does changes several quantities at once."
+      ]
+    }
+  },
+  "sign": {
+    "id": "sign",
+    "ru": {
+      "date": "30 ноября 2026 · проверка кодировки",
+      "title": "Почему 154 превращалось в −102",
+      "paragraphs": [
+        "Прежде чем сравнивать код 0x036 с ускорением, нужно было решить, где у числа заканчиваются биты. В ранней версии мы читали один байт как целое число со знаком. В большей части записей такой вариант выглядел убедительно. Подвох обнаруживался на краю диапазона.",
+        "Возьмём реальную строку из поездки B. В ней код равен 154, а скорость растёт с ускорением 2,46 м/с². У восьмибитного числа со знаком верхняя граница равна 127. Если оставить только младший байт и прочитать его со знаком, получится 154 − 256 = −102. На графике точка сильного разгона уедет далеко в область отрицательных кодов.",
+        "Чтобы показать цену этой ошибки, для статьи мы повторили расчёт на опубликованном CSV. В копии столбца drive_raw из каждого значения выше 127 вычли 256. Остальные строки оставили как есть. Изменились всего 27 значений из 4 653. Это можно проверить даже без исходных кадров.",
+        "Далее для обоих вариантов мы отдельно подогнали прямую по поездке A и проверили её на B. При чтении в один байт среднеквадратичная ошибка составила 0,3900 м/с². С полным кодом она снизилась до 0,1976 м/с². Несколько крайних точек изменили наклон прямой, а вместе с ним и оценки для всех остальных строк.",
+        "Этот повторный расчёт показывает, что теряется при усечении уже подготовленных данных. Проверить границы поля в самом сообщении можно только по исходным кадрам. А теперь разберём, как мы получили ускорение и построили обе прямые."
+      ]
+    },
+    "en": {
+      "date": "30 November 2026 · checking the encoding",
+      "title": "Why 154 became −102",
+      "paragraphs": [
+        "Before comparing the code in 0x036 with acceleration, we had to decide where the number ended. An early reading treated a single byte as a signed integer. For most observations this looked plausible. The trouble was at the edge of the range.",
+        "Take an actual row from trip B. The code is 154 and the vehicle is accelerating at 2.46 m/s². A signed eight-bit integer tops out at 127. Keeping only the low byte and reading it as signed gives 154 − 256 = −102. A point representing strong acceleration lands deep in negative code territory.",
+        "To show what that choice costs, we repeated the calculation for this article using the public CSV. In a copy of drive_raw we subtracted 256 from every value above 127 and left the rest alone. Only 27 of the 4,653 values changed. Readers can check that count without the original frames.",
+        "For each version we fitted a separate line on trip A and tested it on B. The single-byte interpretation gave a root mean square error of 0.3900 m/s². With the full code it dropped to 0.1976 m/s². A few extreme points changed the slope and with it the estimates for every other row.",
+        "This replay measures what is lost by truncating the prepared data. Verifying the field boundaries in the message itself requires the original frames. Next we will look at how we obtained acceleration and fitted the lines."
+      ]
+    }
+  }
+}
